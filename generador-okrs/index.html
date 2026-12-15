@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de OKRs · PM Toolkit</title>
+<meta name="description" content="Escribe OKRs bien formulados, gratis y en español: objetivos y resultados clave con una lista de comprobación que te avisa de los errores típicos y una barra de progreso.">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paepsilon.github.io/pm-toolkit/generador-okrs/">
+<meta property="og:title" content="Generador de OKRs · PM Toolkit">
+<meta property="og:description" content="Escribe OKRs que midan resultados, no tareas. Gratis, en español y sin registro.">
+<meta property="og:image" content="https://paepsilon.github.io/pm-toolkit/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#f5f6fa; --panel:#fff; --ink:#1f2330; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#4f46e5; --accent-soft:#eef2ff; --red:#dc2626; --green:#22c55e;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px}
+button:hover{border-color:#c7cad3}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:40px;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:2px solid #a5b4fc;border-color:var(--accent)}
+
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+aside{background:#141827;color:#d6d9e3;padding:20px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+.back{color:#a3a9bd;font-size:12px;text-decoration:none;margin-bottom:-8px}
+.back:hover{color:#fff}
+.brand{font-size:20px;color:#fff;letter-spacing:.3px}
+.brand b{color:#a5b4fc}
+.brand small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a3a9bd;margin-top:2px}
+.proj label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#a3a9bd}
+.proj select{margin:6px 0;background:#1f2437;color:#fff;border-color:#2c3350}
+.proj .row{display:flex;gap:6px}
+.proj button,.foot button{background:#1f2437;border-color:#2c3350;color:#d6d9e3;font-size:12px;padding:5px 8px}
+.proj button:hover,.foot button:hover{border-color:#4b5578}
+.formula{background:#1f2437;border:1px solid #2c3350;border-radius:10px;padding:12px;line-height:1.55;font-size:13px}
+.formula b{color:#fff}
+.formula i{color:#a5b4fc;font-style:normal}
+.formula p{margin:0}
+.formula p+p{margin-top:10px;padding-top:10px;border-top:1px solid #2c3350}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+
+main{padding:28px 36px 60px;max-width:1200px;width:100%}
+h1{margin:4px 0 6px;font-size:26px}
+h2{margin:0;font-size:17px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.help{color:var(--muted);margin:0 0 20px;max-width:760px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.cardh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.empty{color:var(--muted);margin:0;line-height:1.5}
+.who{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.who label{font-weight:600;white-space:nowrap}
+.who input{flex:1;min-width:200px}
+
+.objh{display:flex;align-items:flex-start;gap:10px}
+.objh .f{flex:1;margin:0}
+.num{flex:none;display:inline-grid;place-items:center;min-width:34px;height:28px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;margin-top:24px;padding:0 6px}
+.f{display:block}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f span small{font-weight:400;color:var(--muted)}
+.objh textarea{font-size:16px;font-weight:600}
+textarea.grow{overflow:hidden;resize:none}
+.kr textarea.txt{min-height:0}
+.oprog{flex:none;width:120px;margin-top:24px}
+.x{border:0;background:transparent;color:#6b7280;font-size:18px;line-height:1;padding:4px 8px;margin-top:22px}
+.x:hover{color:var(--red)}
+
+.bar{height:8px;border-radius:4px;background:#eef0f4;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar.done i{background:var(--green)}
+.pct{font-size:12px;color:var(--muted);margin-top:4px;display:block;text-align:right}
+.pct b{color:var(--ink)}
+
+.krs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.krhead,.kr{display:grid;grid-template-columns:44px minmax(0,1fr) 84px 84px 84px 110px 34px;gap:8px;align-items:start}
+.krhead{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:6px}
+.kr{padding:8px 0;border-bottom:1px dashed var(--line)}
+.kr:last-of-type{border-bottom:0}
+.kr .tag{font-size:12px;font-weight:700;color:var(--accent);padding-top:9px}
+.kr .x{margin-top:2px}
+.kr .prog{padding-top:6px}
+.kr .lbl{display:none}
+.kr .checks{grid-column:2 / -1}
+.krs .addkr{margin-top:10px}
+
+.checks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.kr .checks{margin-top:2px}
+.checks li{display:flex;gap:8px;line-height:1.45;font-size:13px}
+.checks li::before{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;margin-top:1px}
+.checks .ok{color:#166534}
+.checks .ok::before{content:"✓";background:#dcfce7}
+.checks .warn{color:#92400e}
+.checks .warn::before{content:"!";background:#fef3c7}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+
+.summary ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;line-height:1.5}
+.summary .ot{font-weight:600}
+.summary ul{margin:4px 0 0;padding-left:18px;color:#374151}
+.summary .meta{color:var(--muted)}
+.summary .note{margin:0 0 12px;color:#92400e;line-height:1.5}
+
+.guide summary{cursor:pointer;font-weight:600;font-size:15px}
+.guide dl{display:grid;grid-template-columns:160px 1fr;gap:10px 14px;line-height:1.5;margin:16px 0}
+.guide dt{font-weight:600}
+.guide dd{margin:0;color:#4b5563}
+.guide p{line-height:1.6;margin:8px 0}
+
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#141827;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+
+@media (max-width:1000px){
+  .krhead{display:none}
+  .kr{grid-template-columns:repeat(3,minmax(0,1fr)) 34px;grid-template-areas:"tag tag tag x" "txt txt txt txt" "a b c c" "prog prog prog prog" "chk chk chk chk"}
+  .kr .tag{grid-area:tag;padding-top:4px}
+  .kr .x{grid-area:x}
+  .kr .txt{grid-area:txt}
+  .kr .n0{grid-area:a}.kr .n1{grid-area:b}.kr .n2{grid-area:c}
+  .kr .prog{grid-area:prog}
+  .kr .checks{grid-area:chk}
+  .kr .lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;height:auto}
+  main{padding:20px 16px 40px}
+  .objh{flex-wrap:wrap}
+  .objh .f{flex-basis:calc(100% - 90px)}
+  .oprog{order:3;width:100%;margin-top:6px}
+  .guide dl{grid-template-columns:1fr;gap:4px}
+  .guide dd{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <header>
+      <span class="kicker">Estrategia</span>
+      <h1>Generador de OKRs</h1>
+      <p class="help">Escribe cada objetivo con sus resultados clave. La lista de comprobación te avisa de los errores típicos mientras escribes: cifras en el objetivo, tareas disfrazadas de resultados o resultados sin punto de partida. Si rellenas el valor actual, verás cuánto has avanzado. Todo se guarda en este navegador.</p>
+    </header>
+
+    <section class="card who">
+      <label for="period">Periodo</label>
+      <input id="period" maxlength="60" placeholder="Por ejemplo: 1.er trimestre de 2027">
+    </section>
+
+    <div id="objs"></div>
+
+    <section class="card addrow">
+      <button class="primary" data-action="add">+ Añadir objetivo</button>
+      <button data-action="example">Cargar ejemplo</button>
+    </section>
+
+    <section class="card summary">
+      <div class="cardh">
+        <h2>Resumen</h2>
+        <button data-action="copy">Copiar en Markdown</button>
+      </div>
+      <div id="summary"></div>
+    </section>
+
+    <details class="card guide">
+      <summary>Cómo escribir buenos OKRs</summary>
+      <dl>
+        <dt>La idea</dt>
+        <dd>El objetivo dice <b>adónde quieres llegar</b>; los resultados clave, <b>cómo sabrás que has llegado</b>. Si cumples todos los resultados clave, el objetivo tiene que estar conseguido.</dd>
+        <dt>Objetivo</dt>
+        <dd>Cualitativo, breve e inspirador, sin cifras. Por ejemplo: «Que reservar pista sea lo primero que hacen nuestros jugadores al quedar».</dd>
+        <dt>Resultado clave</dt>
+        <dd>Medible, con un punto de partida y un objetivo: «Subir los jugadores que reservan cada mes de 1.200 a 2.000». Mejor de 2 a 5 por objetivo.</dd>
+        <dt>Resultados, no tareas</dt>
+        <dd>«Lanzar el sistema de pagos» es una tarea: puedes terminarla y no haber cambiado nada. Pregúntate qué debería pasar cuando la termines y mide eso. Las tareas van en tu plan o en tu roadmap.</dd>
+        <dt>Equilibrio</dt>
+        <dd>Si mides solo cantidad, es fácil hacer trampas. Acompaña cada resultado de volumen con otro de calidad: más reservas, pero también menos cancelaciones.</dd>
+        <dt>Ambición</dt>
+        <dd>En los OKRs ambiciosos, conseguir alrededor del 70 % ya es un buen resultado. Si siempre llegas al 100 %, probablemente te estás poniendo metas demasiado fáciles.</dd>
+        <dt>Pocos</dt>
+        <dd>De 1 a 3 objetivos por equipo y periodo. Si todo es prioritario, nada lo es.</dd>
+      </dl>
+      <p><b>La lista de comprobación es una ayuda, no un examen.</b> Busca palabras y cifras concretas, así que puede avisarte de algo que en tu caso está bien.</p>
+      <p>Los OKRs nacieron en Intel con Andy Grove y los popularizó John Doerr, que los llevó a Google y los explicó en <i>Measure What Matters</i>. Esta herramienta es independiente y no está afiliada a ninguno de ellos.</p>
+    </details>
+  </main>
+</div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ Estado y almacenamiento ============ */
+const KEY = 'generador-okrs-v1';
+const NUMS = ['start', 'target', 'current'];
+let S;
+
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = () => S.projects[S.currentId];
+
+const newKR = () => ({id: uid(), text: '', start: '', target: '', current: ''});
+const newObj = () => ({id: uid(), title: '', krs: [newKR(), newKR()]});
+const newProject = name => ({id: uid(), name, period: '', objectives: [newObj()]});
+
+// Reconstruye un proyecto guardado o importado: solo acepta campos conocidos y crea ids nuevos
+function cleanProject(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.objectives)) throw new Error('Formato no válido');
+  const p = newProject(String(data.name || 'OKRs importados').slice(0, 100));
+  p.period = String(data.period ?? '').slice(0, 60);
+  p.objectives = data.objectives.filter(o => o && typeof o === 'object').map(o => {
+    const obj = newObj();
+    obj.title = String(o.title ?? '').slice(0, 300);
+    obj.krs = (Array.isArray(o.krs) ? o.krs : []).filter(k => k && typeof k === 'object').map(k => {
+      const kr = newKR();
+      kr.text = String(k.text ?? '').slice(0, 300);
+      for (const f of NUMS) kr[f] = String(k[f] ?? '').slice(0, 20);
+      return kr;
+    });
+    return obj;
+  });
+  return p;
+}
+
+function load() {
+  S = {projects: {}, currentId: null};
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    for (const [id, data] of Object.entries(saved.projects)) {
+      const p = cleanProject(data);
+      S.projects[p.id] = p;
+      if (id === saved.currentId) S.currentId = p.id;
+    }
+  } catch (e) { /* primera visita o datos dañados: se empieza con un proyecto vacío */ }
+  if (!Object.keys(S.projects).length) addProject(newProject('Mis OKRs'));
+  if (!S.projects[S.currentId]) S.currentId = Object.keys(S.projects)[0];
+}
+function addProject(p) { S.projects[p.id] = p; S.currentId = p.id; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('No se ha podido guardar en este navegador. Descarga una copia para no perder los cambios.'); }
+}
+
+/* ============ Números y progreso ============ */
+// Acepta formato español: «1.200», «4,5», «35 %», «2.000 €»
+function num(s) {
+  let t = String(s ?? '').trim().replace(/[\s%€$]/g, '');
+  if (!t) return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+// Funciona también cuando el objetivo es bajar (por ejemplo, de 4 a 2 minutos)
+function krProgress(k) {
+  const a = num(k.start), b = num(k.target), c = num(k.current);
+  if (a === null || b === null || c === null || a === b) return null;
+  return (c - a) / (b - a);
+}
+function objProgress(o) {
+  const ps = o.krs.map(krProgress).filter(p => p !== null);
+  return ps.length ? ps.reduce((s, p) => s + Math.max(0, Math.min(1, p)), 0) / ps.length : null;
+}
+const pctText = p => Math.round(p * 100) + ' %';
+function bar(p) {
+  if (p === null) return '<div class="bar"></div><span class="pct">—</span>';
+  const w = Math.max(0, Math.min(100, p * 100));
+  return `<div class="bar ${p >= 1 ? 'done' : ''}" role="img" aria-label="Progreso ${pctText(p)}"><i style="width:${w}%"></i></div><span class="pct"><b>${pctText(p)}</b></span>`;
+}
+
+/* ============ Comprobaciones ============ */
+const L = '\\p{L}';
+const words = list => new RegExp(`(^|[^${L}])(${list.join('|')})(?=$|[^${L}])`, 'iu');
+const TASK = ['lanzar', 'implementar', 'implantar', 'desarrollar', 'crear', 'construir', 'hacer', 'terminar', 'completar', 'acabar', 'entregar', 'publicar', 'migrar', 'diseñar', 'organizar', 'añadir', 'integrar', 'programar', 'montar', 'preparar', 'redactar', 'contratar', 'definir', 'realizar', 'llevar', 'poner', 'sacar', 'empezar', 'iniciar', 'abrir', 'rediseñar', 'escribir', 'documentar'];
+const VAGUE = words(['mejorar', 'optimizar', 'potenciar', 'impulsar', 'fomentar', 'reforzar', 'trabajar en', 'seguir']);
+const firstWord = s => (s.trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^\p{L}]/gu, '');
+const wordCount = s => s.trim() ? s.trim().split(/\s+/).length : 0;
+const filledKRs = o => o.krs.filter(k => k.text.trim() || NUMS.some(f => k[f].trim()));
+
+function objChecks(o) {
+  const c = [], t = o.title.trim(), n = filledKRs(o).length;
+  if (!t && !n) return c;
+  if (!t) c.push(['warn', 'Falta el objetivo: qué quieres conseguir.']);
+  else {
+    if (/\d/.test(t)) c.push(['warn', 'El objetivo lleva una cifra. Déjalo cualitativo y lleva las cifras a los resultados clave.']);
+    if (TASK.includes(firstWord(t))) c.push(['warn', `Empieza por «${firstWord(t)}» y suena a proyecto, no a objetivo. ¿Qué cambio buscas con ese proyecto?`]);
+    if (wordCount(t) > 20) c.push(['warn', 'Es largo. Un buen objetivo se recuerda sin leerlo.']);
+  }
+  if (n === 0) c.push(['warn', 'Añade resultados clave: sin ellos no sabrás si lo has conseguido.']);
+  else if (n === 1) c.push(['warn', 'Solo tiene un resultado clave. Añade otro que lo equilibre, por ejemplo uno de calidad si el primero es de cantidad.']);
+  else if (n > 5) c.push(['warn', `Tiene ${n} resultados clave. Con más de 5 se pierde el foco: quédate con los que de verdad indican éxito.`]);
+  if (!c.length) c.push(['ok', 'Cualitativo, sin cifras y con entre 2 y 5 resultados clave.']);
+  return c;
+}
+
+function krChecks(k) {
+  const c = [], t = k.text.trim();
+  const a = num(k.start), b = num(k.target);
+  if (!t && !NUMS.some(f => k[f].trim())) return c;
+  if (!t) c.push(['warn', 'Falta describir el resultado clave: qué vas a medir.']);
+  const fw = firstWord(t);
+  if (t && TASK.includes(fw)) c.push(['warn', `Empieza por «${fw}» y parece una tarea, no un resultado. ¿Qué debería cambiar cuando la termines? Mide eso.`]);
+  for (const f of NUMS) if (k[f].trim() && num(k[f]) === null) c.push(['warn', `«${k[f].trim()}» no es un número.`]);
+  if (b === null && !/\d/.test(t)) {
+    const v = t.match(VAGUE);
+    c.push(['warn', v ? `«${v[2].toLowerCase()}» sin cifra no se puede medir. ¿Cuánto, desde dónde y hasta dónde?` : 'No es medible: indica desde qué valor partes y a cuál quieres llegar.']);
+  } else if (b !== null && a === null) c.push(['warn', 'Falta el punto de partida («desde»). Sin él no sabrás cuánto has avanzado.']);
+  else if (a !== null && b !== null && a === b) c.push(['warn', 'El punto de partida y la meta son iguales.']);
+  if (wordCount(t) > 25) c.push(['warn', 'Es muy largo. Si mide varias cosas, sepáralo en varios resultados clave.']);
+  if (!c.length) c.push(['ok', 'Medible, con punto de partida y meta.']);
+  return c;
+}
+
+const nWarn = cs => cs.filter(c => c[0] === 'warn').length;
+const tag = (oi, ki) => `KR ${oi + 1}.${ki + 1}`;
+
+/* ============ Pantalla ============ */
+function renderSide() {
+  $('side').innerHTML = `
+    <a class="back" href="../">← PM Toolkit</a>
+    <div class="brand">Generador de <b>OKRs</b><small>Objetivos y resultados clave</small></div>
+    <div class="proj">
+      <label for="projSel">Conjunto de OKRs</label>
+      <select id="projSel">${Object.values(S.projects).map(p => `<option value="${p.id}" ${p.id === S.currentId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <div class="row"><button data-action="proj-new">+ Nuevo</button><button data-action="proj-rename">Renombrar</button><button data-action="proj-del">Borrar</button></div>
+    </div>
+    <div class="formula">
+      <p><b>Objetivo</b><br><i>Adónde</i> quieres llegar. Cualitativo e inspirador, sin cifras.</p>
+      <p><b>Resultados clave</b><br><i>Cómo sabrás</i> que has llegado. Medibles, de 2 a 5, con punto de partida y meta.</p>
+      <p>Llegar al <b>70 %</b> en un OKR ambicioso ya es un buen resultado.</p>
+    </div>
+    <div class="foot">
+      <button data-action="copy">Copiar en Markdown</button>
+      <button data-action="export-csv">Exportar a Excel (.csv)</button>
+      <button data-action="export-json">Guardar copia (.json)</button>
+      <button data-action="import-json">Importar copia (.json)</button>
+      <button data-action="example">Cargar ejemplo</button>
+    </div>`;
+}
+
+const list = cs => cs.length ? `<ul class="checks">${cs.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('')}</ul>` : '';
+const numIn = (k, f, i, label, ph, aria) => `<label class="n${i}"><span class="lbl">${label}</span><input data-kr="${f}" inputmode="decimal" maxlength="20" placeholder="${ph}" value="${esc(k[f])}" aria-label="${aria}: ${label.toLowerCase()}"></label>`;
+
+function krRow(k, oi, ki) {
+  const t = tag(oi, ki);
+  return `<div class="kr" data-kid="${k.id}">
+    <span class="tag">${t}</span>
+    <textarea class="txt grow" data-kr="text" rows="1" maxlength="300" placeholder="Ej.: Subir los jugadores que reservan cada mes" aria-label="${t}: resultado clave">${esc(k.text)}</textarea>
+    ${numIn(k, 'start', 0, 'Desde', 'Ej.: 1.200', t)}
+    ${numIn(k, 'target', 1, 'Meta', 'Ej.: 2.000', t)}
+    ${numIn(k, 'current', 2, 'Actual', 'Opcional', t)}
+    <div class="prog" data-kprog>${bar(krProgress(k))}</div>
+    <button class="x" data-action="del-kr" title="Eliminar" aria-label="Eliminar ${t}">×</button>
+    <div class="checks" data-kout>${list(krChecks(k))}</div>
+  </div>`;
+}
+
+function renderObjs() {
+  const p = P();
+  $('period').value = p.period;
+  if (!p.objectives.length) { $('objs').innerHTML = '<section class="card"><p class="empty">Todavía no hay objetivos. Añade el primero o carga el ejemplo para ver cómo funciona.</p></section>'; return; }
+  $('objs').innerHTML = p.objectives.map((o, i) => `<section class="card obj" data-oid="${o.id}" aria-label="Objetivo ${i + 1}">
+    <div class="objh">
+      <span class="num">O${i + 1}</span>
+      <label class="f"><span>Objetivo <small>· qué quieres conseguir</small></span>
+        <textarea class="grow" data-obj="title" rows="2" maxlength="300" placeholder="Ej.: Que reservar pista sea lo primero que hacen nuestros jugadores al quedar">${esc(o.title)}</textarea></label>
+      <div class="oprog" data-oprog>${bar(objProgress(o))}</div>
+      <button class="x" data-action="del-obj" title="Eliminar" aria-label="Eliminar el objetivo ${i + 1}">×</button>
+    </div>
+    <div data-oout>${list(objChecks(o))}</div>
+    <div class="krs">
+      <div class="krhead"><span></span><span>Resultado clave · cómo sabrás que lo has conseguido</span><span>Desde</span><span>Meta</span><span>Actual</span><span>Progreso</span><span></span></div>
+      ${o.krs.map((k, ki) => krRow(k, i, ki)).join('')}
+      <button class="addkr" data-action="add-kr">+ Añadir resultado clave</button>
+    </div>
+  </section>`).join('');
+  growAll();
+}
+
+// Los textos largos se ven enteros: el campo crece con el contenido
+function grow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function growAll() { document.querySelectorAll('textarea.grow').forEach(grow); }
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(growAll, 150); });
+
+function renderSummary() {
+  const p = P(), done = p.objectives.filter(o => o.title.trim());
+  const many = done.length > 3 ? `<p class="note">Tienes ${done.length} objetivos. Con más de 3 por periodo es difícil mantener el foco.</p>` : '';
+  $('summary').innerHTML = done.length
+    ? many + `<ol>${done.map(o => {
+        const op = objProgress(o), krs = o.krs.filter(k => k.text.trim());
+        return `<li><span class="ot">${esc(o.title.trim())}</span>${op !== null ? ` <span class="meta">· ${pctText(op)}</span>` : ''}
+          ${krs.length ? `<ul>${krs.map(k => `<li>${esc(krLine(k))}</li>`).join('')}</ul>` : ''}</li>`;
+      }).join('')}</ol>`
+    : '<p class="empty">Aquí aparecerán tus OKRs cuando escribas al menos un objetivo.</p>';
+}
+
+// «Subir los jugadores… (de 1.200 a 2.000; ahora 1.500, 38 %)»
+function krLine(k) {
+  const t = k.text.trim(), a = k.start.trim(), b = k.target.trim(), c = k.current.trim(), pr = krProgress(k);
+  const bits = [];
+  if (a || b) bits.push(a && b ? `de ${a} a ${b}` : b ? `meta ${b}` : `desde ${a}`);
+  if (c) bits.push(`ahora ${c}` + (pr !== null ? `, ${pctText(pr)}` : ''));
+  return bits.length ? `${t} (${bits.join('; ')})` : t;
+}
+
+function render() { renderSide(); renderObjs(); renderSummary(); }
+
+let toastTimer;
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3500);
+}
+
+/* ============ Exportar ============ */
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'okrs';
+
+function toMarkdown(p) {
+  const out = [`# OKRs: ${p.name}`];
+  if (p.period.trim()) out.push('', `**Periodo:** ${p.period.trim()}`);
+  p.objectives.filter(o => o.title.trim()).forEach((o, i) => {
+    const op = objProgress(o);
+    out.push('', `## O${i + 1}. ${o.title.trim()}` + (op !== null ? ` (${pctText(op)})` : ''), '');
+    o.krs.filter(k => k.text.trim()).forEach((k, ki) => out.push(`- **KR ${i + 1}.${ki + 1}:** ${krLine(k)}`));
+  });
+  return out.join('\n');
+}
+
+// CSV para Excel en español: separador ";"
+function toCSV(p) {
+  const text = v => {
+    let s = String(v ?? '');
+    if (/^\s*[=+\-@]/.test(s)) s = "'" + s; // evita que Excel lo interprete como una fórmula
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const rows = [['Objetivo', 'Texto del objetivo', 'Resultado clave', 'Texto del resultado clave', 'Desde', 'Meta', 'Actual', 'Progreso', 'Avisos'].map(text).join(';')];
+  p.objectives.forEach((o, i) => {
+    const krs = filledKRs(o);
+    if (!krs.length) rows.push([`O${i + 1}`, text(o.title.trim()), '', '', '', '', '', '', nWarn(objChecks(o))].join(';'));
+    krs.forEach(k => {
+      const pr = krProgress(k), ki = o.krs.indexOf(k);
+      rows.push([`O${i + 1}`, text(o.title.trim()), tag(i, ki), text(k.text.trim()), text(k.start.trim()), text(k.target.trim()), text(k.current.trim()), pr === null ? '' : text(pctText(pr)), nWarn(krChecks(k))].join(';'));
+    });
+  });
+  return '﻿' + rows.join('\r\n');
+}
+
+async function copyMarkdown() {
+  if (!P().objectives.some(o => o.title.trim())) return toast('Escribe al menos un objetivo para copiarlo');
+  try { await navigator.clipboard.writeText(toMarkdown(P())); toast('Copiado en Markdown'); }
+  catch (e) { toast('El navegador no ha permitido copiar. Usa la exportación a Excel.'); }
+}
+
+function exampleProject() {
+  const p = newProject('Ejemplo · App de reservas de pádel');
+  p.period = '1.er trimestre de 2027';
+  const kr = (text, start, target, current) => ({...newKR(), text, start, target, current});
+  p.objectives = [
+    {...newObj(), title: 'Que reservar pista sea lo primero que hacen nuestros jugadores al quedar', krs: [
+      kr('Subir los jugadores que reservan al menos una vez al mes', '1.200', '2.000', '1.500'),
+      kr('Bajar el tiempo medio de reserva (minutos)', '4', '2', '3'),
+      kr('Bajar las reservas canceladas a última hora (%)', '18', '10', '15')
+    ]},
+    // Este está mal escrito a propósito, para que se vean los avisos
+    {...newObj(), title: 'Aumentar los ingresos un 20 %', krs: [
+      kr('Lanzar el sistema de pagos en la app', '', '', ''),
+      kr('Mejorar la experiencia de usuario', '', '', '')
+    ]}
+  ];
+  return p;
+}
+
+// Analítica anónima (GoatCounter): solo se registra el nombre de la acción, nunca el contenido
+function track(name) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: 'generador-okrs/' + name, title: name, event: true}); } catch (e) {}
+}
+
+/* ============ Eventos ============ */
+// Al escribir solo se repintan los avisos y el progreso, para no perder el foco
+function refreshObj(card, o) {
+  card.querySelector('[data-oout]').innerHTML = list(objChecks(o));
+  card.querySelector('[data-oprog]').innerHTML = bar(objProgress(o));
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'period') { P().period = t.value; save(); return; }
+  if (t.classList.contains('grow')) grow(t);
+  const card = t.closest('.obj');
+  if (!card) return;
+  const o = P().objectives.find(x => x.id === card.dataset.oid);
+  if (t.dataset.obj) o.title = t.value;
+  else if (t.dataset.kr) {
+    const row = t.closest('.kr'), k = o.krs.find(x => x.id === row.dataset.kid);
+    k[t.dataset.kr] = t.value;
+    row.querySelector('[data-kout]').innerHTML = list(krChecks(k));
+    row.querySelector('[data-kprog]').innerHTML = bar(krProgress(k));
+  } else return;
+  refreshObj(card, o);
+  save(); renderSummary();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'projSel') { S.currentId = e.target.value; save(); render(); }
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  const action = b.dataset.action, p = P();
+  const card = b.closest('.obj'), o = card && p.objectives.find(x => x.id === card.dataset.oid);
+  if (['add', 'add-kr', 'copy', 'export-csv', 'export-json', 'import-json', 'example', 'proj-new'].includes(action)) track(action);
+  switch (action) {
+    case 'add': {
+      const n = newObj(); p.objectives.push(n); save(); renderObjs(); renderSummary();
+      document.querySelector(`.obj[data-oid="${n.id}"] [data-obj=title]`).focus();
+      break;
+    }
+    case 'add-kr': {
+      const k = newKR(); o.krs.push(k); save(); renderObjs(); renderSummary();
+      document.querySelector(`.kr[data-kid="${k.id}"] [data-kr=text]`).focus();
+      break;
+    }
+    case 'del-obj':
+      if ((o.title.trim() || filledKRs(o).length) && !confirm('¿Eliminar este objetivo y sus resultados clave?')) return;
+      p.objectives = p.objectives.filter(x => x !== o);
+      save(); renderObjs(); renderSummary(); break;
+    case 'del-kr': {
+      const k = o.krs.find(x => x.id === b.closest('.kr').dataset.kid);
+      if ((k.text.trim() || NUMS.some(f => k[f].trim())) && !confirm('¿Eliminar este resultado clave?')) return;
+      o.krs = o.krs.filter(x => x !== k);
+      save(); renderObjs(); renderSummary(); break;
+    }
+    case 'proj-new': {
+      const name = (prompt('Nombre del nuevo conjunto de OKRs:', 'Nuevos OKRs') || '').trim();
+      if (name) { addProject(newProject(name.slice(0, 100))); save(); render(); }
+      break;
+    }
+    case 'proj-rename': {
+      const name = (prompt('Nuevo nombre:', p.name) || '').trim();
+      if (name) { p.name = name.slice(0, 100); save(); renderSide(); }
+      break;
+    }
+    case 'proj-del':
+      if (!confirm(`¿Borrar «${p.name}»? Esta acción no se puede deshacer.`)) return;
+      delete S.projects[p.id];
+      if (!Object.keys(S.projects).length) addProject(newProject('Mis OKRs'));
+      S.currentId = Object.keys(S.projects)[0];
+      save(); render(); break;
+    case 'example': addProject(exampleProject()); save(); render(); toast('Ejemplo cargado: el objetivo 2 está mal escrito a propósito'); break;
+    case 'copy': copyMarkdown(); break;
+    case 'export-csv': download(slug(p.name) + '.csv', toCSV(p), 'text/csv;charset=utf-8'); break;
+    case 'export-json': download(slug(p.name) + '.json', JSON.stringify({tool: 'generador-okrs', ...p}, null, 2), 'application/json'); break;
+    case 'import-json': $('fileIn').click(); break;
+  }
+});
+
+$('fileIn').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.tool !== 'generador-okrs') throw new Error('Otra herramienta');
+    const p = cleanProject(data);
+    addProject(p); save(); render();
+    toast(`Importado «${p.name}»`);
+  } catch (err) { toast('El archivo no es una copia válida del Generador de OKRs'); }
+});
+
+load();
+render();
+</script>
+<script data-goatcounter="https://pm-toolkit.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
