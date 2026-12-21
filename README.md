@@ -14,6 +14,7 @@ Herramientas gratuitas y en español para Product Managers y equipos de producto
 | [Matriz Valor / Esfuerzo](matriz-valor-esfuerzo/) | Arrastra iniciativas a los cuadrantes quick wins, grandes apuestas, rellenos y pozos de tiempo. Trae las iniciativas del Priorizador RICE. Exporta a imagen PNG, CSV y JSON. |
 | [Jobs to be Done](jobs-to-be-done/) | Escribe job stories (cuando… quiero… para…) y job statements (verbo + objeto + contexto). Una lista de comprobación avisa de los errores típicos: mencionar la solución, verbos vagos, adjetivos o describir a la persona en vez de la situación. Exporta a Markdown, CSV y JSON. |
 | [Generador de OKRs](generador-okrs/) | Escribe objetivos y resultados clave. Una lista de comprobación avisa de los errores típicos: cifras en el objetivo, tareas en vez de resultados, resultados sin punto de partida o demasiados resultados clave. Calcula el progreso de cada resultado clave y de cada objetivo. Exporta a Markdown, CSV y JSON. |
+| [Roadmap Now / Next / Later](roadmap-now-next-later/) | Arrastra iniciativas entre Now, Next y Later y escribe el resultado que buscas con cada una. Avisa si una tarjeta lleva fecha, le falta el resultado o hay demasiadas cosas en Now. Trae iniciativas del Priorizador RICE y sugiere objetivos del Generador de OKRs. Exporta a imagen PNG, Markdown, CSV y JSON. |
 
 ## Uso en local
 
